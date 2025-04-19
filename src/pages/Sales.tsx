@@ -17,10 +17,14 @@ import { useCurrency } from '@/contexts/CurrencyContext';
 import { Search, Plus, FileText, Printer } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { toast } from "@/components/ui/use-toast";
+import { Invoice } from '@/types';
+import InvoicePreview from '@/components/InvoicePreview';
 
 const Sales = () => {
   const { formatCurrency, currentCurrency } = useCurrency();
   const [searchTerm, setSearchTerm] = useState('');
+  const [selectedInvoice, setSelectedInvoice] = useState<Invoice | null>(null);
+  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   
   const { data: invoices = [], isLoading } = useQuery({
     queryKey: ['invoices'],
@@ -45,20 +49,27 @@ const Sales = () => {
     }
   };
 
-  const handleViewInvoice = (invoiceId: string) => {
-    // In a real app, this would navigate to an invoice detail page
-    toast({
-      title: "عرض الفاتورة",
-      description: `جاري عرض الفاتورة رقم ${invoiceId}`,
-    });
+  const handleViewInvoice = (invoice: Invoice) => {
+    setSelectedInvoice(invoice);
+    setIsPreviewOpen(true);
   };
 
-  const handlePrintInvoice = (invoiceId: string) => {
-    // In a real app, this would open a print dialog or generate a PDF
-    toast({
-      title: "طباعة الفاتورة",
-      description: `جاري تحضير طباعة الفاتورة رقم ${invoiceId}`,
-    });
+  const handlePrintInvoice = (invoice: Invoice) => {
+    setSelectedInvoice(invoice);
+    setIsPreviewOpen(true);
+    
+    // We'll use a small delay to ensure the dialog is open before triggering print
+    setTimeout(() => {
+      const printButton = document.querySelector('[data-action="print"]') as HTMLButtonElement;
+      if (printButton) {
+        printButton.click();
+      }
+    }, 300);
+  };
+
+  const handleClosePreview = () => {
+    setIsPreviewOpen(false);
+    setSelectedInvoice(null);
   };
 
   if (isLoading) {
@@ -131,14 +142,14 @@ const Sales = () => {
                       <Button 
                         variant="outline" 
                         size="xs" 
-                        onClick={() => handleViewInvoice(invoice.id)}
+                        onClick={() => handleViewInvoice(invoice)}
                       >
                         عرض
                       </Button>
                       <Button 
                         variant="outline" 
                         size="xs"
-                        onClick={() => handlePrintInvoice(invoice.id)}
+                        onClick={() => handlePrintInvoice(invoice)}
                       >
                         طباعة
                       </Button>
@@ -150,6 +161,12 @@ const Sales = () => {
           </TableBody>
         </Table>
       </div>
+      
+      <InvoicePreview 
+        invoice={selectedInvoice}
+        isOpen={isPreviewOpen}
+        onClose={handleClosePreview}
+      />
     </div>
   );
 };
