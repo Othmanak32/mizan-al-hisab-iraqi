@@ -14,8 +14,9 @@ import { Badge } from "@/components/ui/badge";
 import { useQuery } from '@tanstack/react-query';
 import { getMockInvoices } from '@/services/mockData';
 import { useCurrency } from '@/contexts/CurrencyContext';
-import { Search, Plus, FileText } from 'lucide-react';
+import { Search, Plus, FileText, Printer } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { toast } from "@/components/ui/use-toast";
 
 const Sales = () => {
   const { formatCurrency, currentCurrency } = useCurrency();
@@ -44,6 +45,22 @@ const Sales = () => {
     }
   };
 
+  const handleViewInvoice = (invoiceId: string) => {
+    // In a real app, this would navigate to an invoice detail page
+    toast({
+      title: "عرض الفاتورة",
+      description: `جاري عرض الفاتورة رقم ${invoiceId}`,
+    });
+  };
+
+  const handlePrintInvoice = (invoiceId: string) => {
+    // In a real app, this would open a print dialog or generate a PDF
+    toast({
+      title: "طباعة الفاتورة",
+      description: `جاري تحضير طباعة الفاتورة رقم ${invoiceId}`,
+    });
+  };
+
   if (isLoading) {
     return <div className="p-8 text-center">جاري التحميل...</div>;
   }
@@ -52,7 +69,7 @@ const Sales = () => {
     <div className="p-8">
       <div className="flex justify-between items-center mb-6">
         <h1 className="text-3xl font-bold">المبيعات</h1>
-        <Button className="gap-2" asChild>
+        <Button className="gap-2 bg-blue-500 hover:bg-blue-600" asChild>
           <Link to="/create-invoice">
             <Plus size={16} />
             <span>إنشاء فاتورة</span>
@@ -111,10 +128,18 @@ const Sales = () => {
                   <TableCell>{getStatusBadge(invoice.paymentStatus)}</TableCell>
                   <TableCell>
                     <div className="flex gap-2">
-                      <Button variant="outline" size="sm">
+                      <Button 
+                        variant="outline" 
+                        size="xs" 
+                        onClick={() => handleViewInvoice(invoice.id)}
+                      >
                         عرض
                       </Button>
-                      <Button variant="outline" size="sm">
+                      <Button 
+                        variant="outline" 
+                        size="xs"
+                        onClick={() => handlePrintInvoice(invoice.id)}
+                      >
                         طباعة
                       </Button>
                     </div>
